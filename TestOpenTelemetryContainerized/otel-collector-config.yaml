@@ -1,0 +1,52 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  transform/log_status:
+    log_statements:
+      - context: log
+        statements:
+          # Normalize OTEL severity_text -> Datadog-friendly status
+          - set(attributes["status"], "error") where severity_text == "Error" or severity_text == "ERROR"
+          - set(attributes["status"], "warn") where severity_text == "Warning" or severity_text == "WARN" or severity_text == "WARNING"
+          - set(attributes["status"], "info") where severity_text == "Information" or severity_text == "Info" or severity_text == "INFO" or severity_text == "INFORMATION"
+          - set(attributes["status"], "debug") where severity_text == "Debug" or severity_text == "DEBUG"
+          - set(attributes["status"], "trace") where severity_text == "Trace" or severity_text == "TRACE"
+          - set(attributes["status"], "critical") where severity_text == "Fatal" or severity_text == "Critical" or severity_text == "FATAL" or severity_text == "CRITICAL"
+          # Optional: keep a level field too (for parity with non-OTEL apps)
+          - set(attributes["level"], attributes["status"]) where attributes["status"] != nil
+
+  batch:
+    timeout: 2s
+    send_batch_size: 512
+
+exporters:
+  otlphttp/datadog:
+    endpoint: ${DD_OTLP_ENDPOINT}
+    headers:
+      dd-api-key: ${DD_API_KEY}
+  debug:
+    verbosity: normal
+
+service:
+  telemetry:
+    logs:
+      level: info
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/datadog, debug]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/datadog, debug]
+    logs:
+      receivers: [otlp]
+      processors: [transform/log_status, batch]
+      exporters: [otlphttp/datadog, debug]

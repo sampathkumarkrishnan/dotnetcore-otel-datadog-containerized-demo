@@ -1,0 +1,6 @@
+@TestOpenTelemetryContainerized_HostAddress = http://localhost:8081
+
+GET {{TestOpenTelemetryContainerized_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
