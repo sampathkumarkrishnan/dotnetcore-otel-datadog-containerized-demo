@@ -22,8 +22,7 @@ namespace TestOpenTelemetryContainerized.Controllers
         public IEnumerable<WeatherForecast> Get()
         {
             _logger.LogInformation(
-                "WeatherForecast GET started. TraceId: {TraceId}, Controller: {Controller}",
-                HttpContext.TraceIdentifier,
+                "WeatherForecast GET started. Controller: {Controller}",
                 nameof(WeatherForecastController));
 
             var forecasts = Enumerable.Range(1, 5).Select(index => new WeatherForecast
@@ -39,8 +38,7 @@ namespace TestOpenTelemetryContainerized.Controllers
                 forecasts.Length);
 
             _logger.LogError(
-                "WeatherForecast GET test error log for Datadog validation. TraceId: {TraceId}",
-                HttpContext.TraceIdentifier);
+                "WeatherForecast GET test error log for Datadog validation.");
 
             return forecasts;
         }
