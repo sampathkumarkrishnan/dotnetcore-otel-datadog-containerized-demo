@@ -7,6 +7,12 @@ receivers:
         endpoint: 0.0.0.0:4318
 
 processors:
+  resource/unified_service_tagging:
+    attributes:
+      - key: deployment.environment.name
+        value: ${DD_ENV}
+        action: upsert
+
   transform/log_status:
     log_statements:
       - context: log
@@ -26,27 +32,22 @@ processors:
     send_batch_size: 512
 
 exporters:
-  otlphttp/datadog:
-    endpoint: ${DD_OTLP_ENDPOINT}
-    headers:
-      dd-api-key: ${DD_API_KEY}
-  debug:
-    verbosity: normal
+  datadog:
+    api:
+      key: ${DD_API_KEY}
+      site: ${DD_SITE}
 
 service:
-  telemetry:
-    logs:
-      level: info
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [batch]
-      exporters: [otlphttp/datadog, debug]
+      processors: [resource/unified_service_tagging, batch]
+      exporters: [datadog]
     metrics:
       receivers: [otlp]
-      processors: [batch]
-      exporters: [otlphttp/datadog, debug]
+      processors: [resource/unified_service_tagging, batch]
+      exporters: [datadog]
     logs:
       receivers: [otlp]
-      processors: [transform/log_status, batch]
-      exporters: [otlphttp/datadog, debug]
+      processors: [resource/unified_service_tagging, transform/log_status, batch]
+      exporters: [datadog]

@@ -24,6 +24,8 @@ services:
     environment:
       DD_API_KEY: ${DD_API_KEY}
       DD_OTLP_ENDPOINT: ${DD_OTLP_ENDPOINT}
+      DD_ENV: ${DD_ENV}
+      DD_SITE: ${DD_SITE}
     volumes:
       - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
     ports:
